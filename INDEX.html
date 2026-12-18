@@ -1,0 +1,520 @@
+```html
+<!-- ... existing code ... -->
+            <!-- Mute Toggle -->
+            <button id="muteBtn" type="button" aria-label="Toggle Sound" class="pointer-events-auto glass-panel rounded-2xl p-2.5 sm:p-3 text-slate-200 hover:text-white hover:bg-slate-800/80 transition active:scale-95">
+                <svg id="soundOnIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <svg id="soundOffIcon" class="w-5 h-5 hidden text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Secondary HUD Bar: Camera Toggle, Near-Miss Combo & Time-of-Day -->
+        <div class="flex items-center justify-between gap-2 max-w-2xl w-full mx-auto">
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <button id="camBtn" type="button" aria-label="Switch Camera" class="glass-panel rounded-xl px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-sky-300 hover:text-white hover:bg-slate-800/80 transition active:scale-95 flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    <span id="camLabel">CHASE</span>
+                </button>
+                <div id="todBadge" class="glass-panel rounded-xl px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                    DAY
+                </div>
+            </div>
+            <div id="comboToast" class="glass-panel rounded-xl px-3 py-1 text-xs font-black tracking-wide text-amber-300 border-amber-400/40 opacity-0 transition-opacity duration-200">
+                NEAR MISS +150
+            </div>
+        </div>
+    </div>
+
+    <!-- Touch / On-Screen Controls (Always accessible during play) -->
+    <div id="touchControls" class="pointer-events-none absolute inset-x-0 bottom-0 p-4 sm:p-6 flex items-end justify-between max-w-2xl w-full mx-auto z-10 hidden">
+        <div class="flex items-center gap-2.5 pointer-events-auto">
+            <button id="btnLeft" type="button" aria-label="Steer Left" class="ctrl-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-white">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button id="btnRight" type="button" aria-label="Steer Right" class="ctrl-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-white">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+        </div>
+
+        <div class="flex items-end gap-2.5 pointer-events-auto">
+            <button id="btnHorn" type="button" aria-label="Horn" class="ctrl-btn w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-amber-300 border-amber-400/30">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            </button>
+            <button id="btnBrake" type="button" aria-label="Brake" class="ctrl-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex flex-col items-center justify-center text-rose-400 border-rose-500/40">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+                <span class="text-[8px] font-black uppercase tracking-wider text-white">Brake</span>
+            </button>
+            <button id="btnBoost" type="button" aria-label="Nitro Boost" class="ctrl-btn nitro-btn w-16 h-16 sm:w-18 sm:h-18 rounded-full flex flex-col items-center justify-center text-orange-400 border-orange-500/40">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                <span class="text-[9px] font-black uppercase tracking-wider text-white">Nitro</span>
+            </button>
+        </div>
+    </div>
+<!-- ... existing code ... -->
+            <div class="grid grid-cols-3 gap-2 text-[11px] text-slate-300 mb-6 bg-slate-900/60 rounded-2xl p-3 border border-white/5">
+                <div class="flex flex-col items-center gap-1">
+                    <span class="font-bold text-white">A / D</span>
+                    <span class="text-slate-400">Steer / S Brake</span>
+                </div>
+                <div class="flex flex-col items-center gap-1">
+                    <span class="font-bold text-orange-400">SPACE</span>
+                    <span class="text-slate-400">Nitro Boost</span>
+                </div>
+                <div class="flex flex-col items-center gap-1">
+                    <span class="font-bold text-sky-400">C / H</span>
+                    <span class="text-slate-400">Camera / Horn</span>
+                </div>
+            </div>
+<!-- ... existing code ... -->
+                playFuel() {
+                    if (this.muted || !this.ctx) return;
+                    try {
+                        const now = this.ctx.currentTime;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = "triangle";
+                        osc.frequency.setValueAtTime(440, now);
+                        osc.frequency.exponentialRampToValueAtTime(660, now + 0.1);
+                        osc.frequency.exponentialRampToValueAtTime(880, now + 0.2);
+                        gain.gain.setValueAtTime(0.16, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.31);
+                    } catch (e) {}
+                },
+
+                playHorn() {
+                    if (this.muted || !this.ctx) return;
+                    try {
+                        const now = this.ctx.currentTime;
+                        [340, 425].forEach((freq) => {
+                            const osc = this.ctx.createOscillator();
+                            const gain = this.ctx.createGain();
+                            osc.type = "sawtooth";
+                            osc.frequency.setValueAtTime(freq, now);
+                            gain.gain.setValueAtTime(0.001, now);
+                            gain.gain.linearRampToValueAtTime(0.06, now + 0.03);
+                            gain.gain.setValueAtTime(0.06, now + 0.22);
+                            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                            osc.connect(gain);
+                            gain.connect(this.ctx.destination);
+                            osc.start(now);
+                            osc.stop(now + 0.34);
+                        });
+                    } catch (e) {}
+                },
+
+                playNearMiss() {
+                    if (this.muted || !this.ctx) return;
+                    try {
+                        const now = this.ctx.currentTime;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = "sine";
+                        osc.frequency.setValueAtTime(520, now);
+                        osc.frequency.exponentialRampToValueAtTime(1040, now + 0.14);
+                        gain.gain.setValueAtTime(0.11, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.24);
+                    } catch (e) {}
+                },
+
+                startBoost() {
+<!-- ... existing code ... -->
+            const fuelBar = document.getElementById("fuelBar");
+            const fuelPct = document.getElementById("fuelPct");
+            const multBadge = document.getElementById("multBadge");
+            const camBtn = document.getElementById("camBtn");
+            const camLabel = document.getElementById("camLabel");
+            const todBadge = document.getElementById("todBadge");
+            const comboToast = document.getElementById("comboToast");
+
+            const goScore = document.getElementById("goScore");
+<!-- ... existing code ... -->
+            const btnLeft = document.getElementById("btnLeft");
+            const btnRight = document.getElementById("btnRight");
+            const btnBoost = document.getElementById("btnBoost");
+            const btnBrake = document.getElementById("btnBrake");
+            const btnHorn = document.getElementById("btnHorn");
+
+            const STORAGE_KEY = "highway_rush_best_score_v1";
+<!-- ... existing code ... -->
+            // Input state
+            const keys = { left: false, right: false, boost: false, brake: false };
+            let boostActive = false;
+            let brakeActive = false;
+
+            // Camera settings: CHASE, CLOSE, AERIAL
+            const CAM_MODES = ["CHASE", "CLOSE", "AERIAL"];
+            let camModeIndex = 0;
+            let camZoom = 1;
+            let targetCamZoom = 1;
+            let camOffsetX = 0;
+            let comboTimeout = null;
+            let nearMissCount = 0;
+            let worldTime = 0; // Cycles Day -> Sunset -> Night
+
+            // Player vehicle
+            const player = {
+                x: 0,
+                y: 0,
+                w: 44,
+                h: 82,
+                vx: 0,
+                tilt: 0
+            };
+
+            // Entities
+            let traffic = [];
+            let collectibles = [];
+            let particles = [];
+            let speedLines = [];
+            let scenery = [];
+            let skidMarks = [];
+
+            let trafficTimer = 0;
+<!-- ... existing code ... -->
+                traffic = [];
+                collectibles = [];
+                particles = [];
+                speedLines = [];
+                skidMarks = [];
+                trafficTimer = 0.5;
+                collectibleTimer = 1.4;
+                fuelTimer = 5.5;
+                sceneryTimer = 0;
+                nearMissCount = 0;
+                worldTime = 0;
+                player.vx = 0;
+                player.tilt = 0;
+                player.x = roadX + laneWidth * 1.5 - player.w / 2;
+                initScenery();
+                updateHUD();
+            }
+
+            function cycleCamera() {
+                camModeIndex = (camModeIndex + 1) % CAM_MODES.length;
+                camLabel.textContent = CAM_MODES[camModeIndex];
+            }
+
+            function showCombo(text) {
+                comboToast.textContent = text;
+                comboToast.classList.remove("opacity-0");
+                if (comboTimeout) clearTimeout(comboTimeout);
+                comboTimeout = setTimeout(() => {
+                    comboToast.classList.add("opacity-0");
+                }, 900);
+            }
+
+            function triggerHorn() {
+                SoundFX.init();
+                SoundFX.playHorn();
+                // Cars directly ahead slightly nudge speed/lane out of the way
+                const pCenter = player.x + player.w / 2;
+                for (const v of traffic) {
+                    const vCenter = v.x + v.w / 2;
+                    if (Math.abs(vCenter - pCenter) < laneWidth * 0.65 && v.y < player.y && v.y > player.y - 240) {
+                        v.ownSpeed = Math.min(260, v.ownSpeed + 65);
+                    }
+                }
+            }
+<!-- ... existing code ... -->
+                // Nitro Boost & Brake logic
+                const wantsBoost = keys.boost && fuel > 4 && !keys.brake;
+                brakeActive = keys.brake;
+                if (wantsBoost && !boostActive) {
+                    boostActive = true;
+                    SoundFX.startBoost();
+                } else if (!wantsBoost && boostActive) {
+                    boostActive = false;
+                    SoundFX.stopBoost();
+                }
+
+                const targetSpeed = boostActive
+                    ? baseSpeed * 1.5
+                    : brakeActive
+                    ? Math.max(150, baseSpeed * 0.5)
+                    : baseSpeed;
+                currentSpeed += (targetSpeed - currentSpeed) * Math.min(1, dt * (brakeActive ? 9 : 6));
+
+                // Time of day cycle (Day -> Sunset -> Night)
+                worldTime = (worldTime + dt * 0.03) % 3;
+                if (worldTime < 1) todBadge.textContent = "DAY";
+                else if (worldTime < 2) todBadge.textContent = "SUNSET";
+                else todBadge.textContent = "NIGHT";
+
+                // Fuel depletion
+                const fuelDrain = boostActive ? 9.5 : brakeActive ? 1.8 : 3.4;
+                fuel -= fuelDrain * dt;
+                if (fuel <= 0) {
+                    fuel = 0;
+                    triggerGameOver("OUT OF FUEL");
+                    return;
+                }
+
+                // Dynamic camera zoom & horizontal follow
+                const mode = CAM_MODES[camModeIndex];
+                if (mode === "CLOSE") targetCamZoom = boostActive ? 1.12 : 1.07;
+                else if (mode === "AERIAL") targetCamZoom = boostActive ? 0.86 : 0.82;
+                else targetCamZoom = boostActive ? 0.96 : 1.0;
+                camZoom += (targetCamZoom - camZoom) * Math.min(1, dt * 4.5);
+                const roadCenter = roadX + roadWidth / 2;
+                const desiredCamX = (roadCenter - (player.x + player.w / 2)) * 0.14;
+                camOffsetX += (desiredCamX - camOffsetX) * Math.min(1, dt * 6);
+
+                // Score & Distance
+<!-- ... existing code ... -->
+                // Smooth steering tilt animation
+                const targetTilt = (player.vx / steerSpeed) * 0.15;
+                player.tilt += (targetTilt - player.tilt) * Math.min(1, dt * 14);
+
+                // Tire skid marks on hard steering or braking
+                if (Math.abs(player.vx) > 260 || brakeActive) {
+                    const markAlpha = brakeActive ? 0.36 : 0.2;
+                    skidMarks.push({
+                        x1: player.x + 8,
+                        x2: player.x + player.w - 8,
+                        y: player.y + player.h - 6,
+                        alpha: markAlpha
+                    });
+                }
+                for (let i = skidMarks.length - 1; i >= 0; i--) {
+                    skidMarks[i].y += currentSpeed * dt;
+                    skidMarks[i].alpha -= dt * 0.28;
+                    if (skidMarks[i].y > vh + 20 || skidMarks[i].alpha <= 0) {
+                        skidMarks.splice(i, 1);
+                    }
+                }
+
+                // Speed lines during Nitro
+<!-- ... existing code ... -->
+                // Update Traffic, Collision Detection & Near-Miss Bonuses
+                const pad = 5; // Fair hitbox padding
+                for (let i = traffic.length - 1; i >= 0; i--) {
+                    const v = traffic[i];
+                    v.y += (currentSpeed - v.ownSpeed) * dt;
+                    if (v.y > vh + 150) {
+                        traffic.splice(i, 1);
+                        continue;
+                    }
+
+                    // AABB collision check
+                    if (
+                        player.x + pad < v.x + v.w - pad &&
+                        player.x + player.w - pad > v.x + pad &&
+                        player.y + pad < v.y + v.h - pad &&
+                        player.y + player.h - pad > v.y + pad
+                    ) {
+                        triggerGameOver("CRASHED!");
+                        return;
+                    }
+
+                    // Near-miss bonus when squeezing past a car at speed
+                    if (!v.nearMissed && v.y > player.y + player.h * 0.25 && v.y < player.y + player.h + 30) {
+                        const dxGap = Math.max(player.x - (v.x + v.w), v.x - (player.x + player.w));
+                        if (dxGap >= 0 && dxGap < 26 && currentSpeed > 320) {
+                            v.nearMissed = true;
+                            nearMissCount += 1;
+                            const bonus = 150 * (boostActive ? 2 : 1);
+                            score += bonus;
+                            SoundFX.playNearMiss();
+                            showCombo(`NEAR MISS +${bonus}`);
+                        }
+                    }
+                }
+<!-- ... existing code ... -->
+            function drawRoad() {
+                // Dynamic environment palette based on worldTime (Day -> Sunset -> Night)
+                let grassColor = "#1f4d36";
+                let shoulderColor = "#475569";
+                let roadEdge = "#1e293b";
+                let roadMid = "#2b394d";
+                if (worldTime >= 1 && worldTime < 2) {
+                    grassColor = "#3a3525";
+                    shoulderColor = "#4f433c";
+                    roadEdge = "#1f2433";
+                    roadMid = "#2e3144";
+                } else if (worldTime >= 2) {
+                    grassColor = "#0f1c18";
+                    shoulderColor = "#242c36";
+                    roadEdge = "#111827";
+                    roadMid = "#1b2433";
+                }
+
+                // Grass / terrain background
+                ctx.fillStyle = grassColor;
+                ctx.fillRect(-120, -120, vw + 240, vh + 240);
+
+                // Subtle gravel shoulders
+                ctx.fillStyle = shoulderColor;
+                ctx.fillRect(roadX - 22, -120, roadWidth + 44, vh + 240);
+
+                // Asphalt highway
+                const grad = ctx.createLinearGradient(roadX, 0, roadX + roadWidth, 0);
+                grad.addColorStop(0, roadEdge);
+                grad.addColorStop(0.5, roadMid);
+                grad.addColorStop(1, roadEdge);
+                ctx.fillStyle = grad;
+                ctx.fillRect(roadX, -120, roadWidth, vh + 240);
+
+                // Guardrails
+                ctx.fillStyle = "#94a3b8";
+                ctx.fillRect(roadX - 10, -120, 5, vh + 240);
+                ctx.fillRect(roadX + roadWidth + 5, -120, 5, vh + 240);
+
+                // Guardrail posts
+                ctx.fillStyle = "#475569";
+                for (let y = roadOffset - 160; y < vh + 120; y += 80) {
+                    ctx.fillRect(roadX - 14, y, 5, 12);
+                    ctx.fillRect(roadX + roadWidth + 9, y, 5, 12);
+                }
+
+                // Solid edge road lines
+                ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+                ctx.fillRect(roadX + 3, -120, 3, vh + 240);
+                ctx.fillRect(roadX + roadWidth - 6, -120, 3, vh + 240);
+
+                // Dashed lane markings
+                ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+                for (let l = 1; l < laneCount; l++) {
+                    const lx = roadX + l * laneWidth - 2;
+                    for (let y = roadOffset - 160; y < vh + 120; y += 80) {
+                        ctx.fillRect(lx, y, 4, 38);
+                    }
+                }
+
+                // Skid marks
+                for (const m of skidMarks) {
+                    ctx.fillStyle = `rgba(10, 10, 14, ${m.alpha})`;
+                    ctx.fillRect(m.x1, m.y, 4, 14);
+                    ctx.fillRect(m.x2 - 4, m.y, 4, 14);
+                }
+            }
+<!-- ... existing code ... -->
+                // Taillights (rear) - brighter when braking
+                ctx.fillStyle = isPlayer && brakeActive ? "#ff003c" : isPlayer ? "#ff2a5f" : "#ef4444";
+                ctx.fillRect(-w / 2 + 5, h / 2 - 4, 8, 4);
+                ctx.fillRect(w / 2 - 13, h / 2 - 4, 8, 4);
+                if (isPlayer && brakeActive) {
+                    ctx.fillStyle = "rgba(255, 0, 60, 0.35)";
+                    ctx.beginPath();
+                    ctx.arc(-w / 2 + 9, h / 2, 12, 0, Math.PI * 2);
+                    ctx.arc(w / 2 - 9, h / 2, 12, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Turn signal blinkers when steering
+                if (isPlayer && Math.abs(player.vx) > 90 && Math.floor(performance.now() / 160) % 2 === 0) {
+                    ctx.fillStyle = "#f59e0b";
+                    if (player.vx < 0) {
+                        ctx.fillRect(-w / 2 + 1, -h / 2 + 3, 4, 7);
+                        ctx.fillRect(-w / 2 + 1, h / 2 - 10, 4, 7);
+                    } else {
+                        ctx.fillRect(w / 2 - 5, -h / 2 + 3, 4, 7);
+                        ctx.fillRect(w / 2 - 5, h / 2 - 10, 4, 7);
+                    }
+                }
+
+                ctx.restore();
+            }
+<!-- ... existing code ... -->
+            function render() {
+                ctx.save();
+                if (shakeTime > 0) {
+                    const sx = (Math.random() * 2 - 1) * shakeMag * (shakeTime / 0.45);
+                    const sy = (Math.random() * 2 - 1) * shakeMag * (shakeTime / 0.45);
+                    ctx.translate(sx, sy);
+                }
+
+                // Apply dynamic camera transform (zoom + subtle pan)
+                ctx.translate(vw / 2 + camOffsetX, vh * 0.62);
+                ctx.scale(camZoom, camZoom);
+                ctx.translate(-vw / 2, -vh * 0.62);
+
+                drawRoad();
+                drawScenery();
+                drawCollectibles();
+
+                for (const v of traffic) {
+                    drawVehicle(v.x, v.y, v.w, v.h, v.color, v.type, false, 0);
+                }
+
+                drawVehicle(player.x, player.y, player.w, player.h, "#0ea5e9", "car", true, player.tilt);
+                drawSpeedLines();
+                drawParticles();
+
+                ctx.restore();
+
+                // Nighttime / Sunset atmospheric tint overlay
+                if (worldTime >= 1 && worldTime < 2) {
+                    ctx.fillStyle = "rgba(251, 146, 60, 0.08)";
+                    ctx.fillRect(0, 0, vw, vh);
+                } else if (worldTime >= 2) {
+                    ctx.fillStyle = "rgba(15, 23, 42, 0.24)";
+                    ctx.fillRect(0, 0, vw, vh);
+                }
+            }
+<!-- ... existing code ... -->
+            window.addEventListener("keydown", (e) => {
+                if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
+                if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
+                if (e.code === "ArrowDown" || e.code === "KeyS") keys.brake = true;
+                if (e.code === "KeyC" && gameState === "PLAYING") cycleCamera();
+                if (e.code === "KeyH" && gameState === "PLAYING") triggerHorn();
+                if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+                    keys.boost = true;
+                    if (gameState === "PLAYING") e.preventDefault();
+                }
+            });
+
+            window.addEventListener("keyup", (e) => {
+                if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
+                if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
+                if (e.code === "ArrowDown" || e.code === "KeyS") keys.brake = false;
+                if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") keys.boost = false;
+            });
+
+            function bindHoldButton(btn, keyName) {
+                const press = (e) => {
+                    e.preventDefault();
+                    SoundFX.init();
+                    keys[keyName] = true;
+                    btn.classList.add("active");
+                };
+                const release = (e) => {
+                    e.preventDefault();
+                    keys[keyName] = false;
+                    btn.classList.remove("active");
+                };
+                btn.addEventListener("touchstart", press, { passive: false });
+                btn.addEventListener("touchend", release, { passive: false });
+                btn.addEventListener("touchcancel", release, { passive: false });
+                btn.addEventListener("mousedown", press);
+                btn.addEventListener("mouseup", release);
+                btn.addEventListener("mouseleave", release);
+            }
+
+            bindHoldButton(btnLeft, "left");
+            bindHoldButton(btnRight, "right");
+            bindHoldButton(btnBoost, "boost");
+            bindHoldButton(btnBrake, "brake");
+
+            camBtn.addEventListener("click", () => {
+                SoundFX.init();
+                cycleCamera();
+            });
+            btnHorn.addEventListener("click", triggerHorn);
+<!-- ... existing code ... -->
+```
